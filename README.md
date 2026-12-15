@@ -61,9 +61,9 @@ O script tenta a B3 primeiro. Se a B3 falhar num ano, só aquele ano vem do Yaho
 
 ### Automático no GitHub
 
-O workflow `.github/workflows/atualizar.yml` roda de segunda a sexta, a partir das 18:17 de Brasília (o pregão fecha às 17h), e faz commit de `ibov_recente.js` e `dados_historicos.js` apenas quando os dados mudam. Commits que alteram o histórico levam "(histórico consolidado)" na mensagem.
+O workflow `.github/workflows/atualizar.yml` roda de segunda a sexta, a partir das 19:30 de Brasília (o pregão fecha às 17h), e faz commit de `ibov_recente.js` e `dados_historicos.js` apenas quando os dados mudam. Commits que alteram o histórico levam "(histórico consolidado)" na mensagem.
 
-**Tentativas:** há quatro horários agendados por dia útil: 18:17, 20:17, 22:17 e 00:17 (Brasília). Se o pregão do dia já estiver no `ibov_recente.js`, as tentativas seguintes encerram em segundos, sem baixar nada. Se a 1ª falhar (B3 fora do ar, dado ainda não publicado), a próxima tenta de novo duas horas depois. O GitHub costuma atrasar os agendamentos em horários de pico, às vezes em algumas horas; o minuto 17 evita a hora cheia, que é a mais congestionada. Execuções manuais (**Run workflow**) sempre rodam completas.
+**Tentativas:** há cinco horários agendados por dia útil, de hora em hora: 19:30, 20:30, 21:30, 22:30 e 23:30 (Brasília). Quando uma tentativa grava o pregão do dia, as seguintes encerram em segundos, sem baixar nada. Se ela falhar (B3 fora do ar, dado ainda não publicado), a próxima tenta de novo. O GitHub pode atrasar os agendamentos em várias horas, às vezes até o dia seguinte; nesse caso, a tentativa atrasada procura o último pregão que já deveria estar publicado. Uma inflação divulgada depois da última gravação entra junto com o pregão seguinte. Execuções manuais (**Run workflow**) sempre rodam completas e servem para atualizar na hora.
 
 1. Crie o repositório com todos os arquivos desta pasta (inclusive `.github/`).
 2. Em **Settings → Actions → General → Workflow permissions**, deixe **Read and write permissions** (o workflow precisa fazer commit).

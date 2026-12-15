@@ -1,14 +1,14 @@
+# Versão 0.9
 name: Atualizar Ibovespa
 
 on:
-  # Horários em UTC (Brasília = UTC-3). Minuto "quebrado" de propósito: o GitHub atrasa muito os
-  # agendamentos na hora cheia e na meia hora. A 1ª tentativa é a principal; as outras só trabalham
-  # se o pregão do dia ainda não estiver no ibov_recente.js (ver passo "Já atualizado hoje?").
+  # Horários em UTC (Brasília = UTC-3). Cinco tentativas, de hora em hora, das 19:30 às 23:30.
+  # Em dez/2026 a B3 ainda não tinha o fechamento às 18:28, mas já tinha às 19:08. Quando uma tentativa dá certo, as
+  # seguintes encerram em segundos (ver passo "Já atualizado?").
+  # O GitHub pode atrasar os agendamentos em várias horas; o passo leva isso em conta.
   schedule:
-    - cron: "17 21 * * 1-5"   # 18:17 seg–sex — 1ª tentativa (pregão fecha às 17h)
-    - cron: "17 23 * * 1-5"   # 20:17 seg–sex — nova tentativa
-    - cron: "17 1 * * 2-6"    # 22:17 seg–sex — nova tentativa (já é o dia seguinte em UTC)
-    - cron: "17 3 * * 2-6"    # 00:17 ter–sáb — última tentativa
+    - cron: "30 22,23 * * 1-5"   # 19:30 e 20:30, seg–sex
+    - cron: "30 0-2 * * 2-6"     # 21:30, 22:30 e 23:30, seg–sex (já é o dia seguinte em UTC)
   workflow_dispatch:           # botão "Run workflow" para rodar na hora
 
 # Nunca roda duas atualizações ao mesmo tempo (agendada + manual).
@@ -25,13 +25,19 @@ jobs:
       # Actions fixadas por SHA (a tag pode ser movida; o SHA não). O Dependabot propõe atualizações.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1        # v7.0.1
 
-      # Nas execuções agendadas, pula tudo se o pregão do dia já foi gravado.
-      # "Dia do pregão" = data de Brasília 12 h atrás, para a tentativa depois da meia-noite
-      # continuar procurando o pregão da véspera. Execução manual nunca pula.
-      - name: Já atualizado hoje?
+      # Nas execuções agendadas, pula tudo se o último pregão esperado já foi gravado.
+      # Último pregão esperado = data de Brasília 19 h atrás (antes das 19h, ainda é o da véspera),
+      # recuando para sexta se cair no fim de semana. Assim, uma tentativa atrasada pelo GitHub
+      # para o dia seguinte não repete o trabalho. Execução manual nunca pula.
+      - name: Já atualizado?
         id: checar
         run: |
-          pregao=$(TZ=America/Sao_Paulo date -d "-12 hours" +%d/%m/%Y)
+          dia=$(TZ=America/Sao_Paulo date -d "-19 hours" +%Y-%m-%d)
+          case $(date -d "$dia" +%u) in
+            6) dia=$(date -d "$dia -1 day" +%Y-%m-%d) ;;    # sábado -> sexta
+            7) dia=$(date -d "$dia -2 days" +%Y-%m-%d) ;;   # domingo -> sexta
+          esac
+          pregao=$(date -d "$dia" +%d/%m/%Y)
           if [ "${{ github.event_name }}" = "schedule" ] && grep -q "\"$pregao\"" ibov_recente.js; then
             echo "Pregão de $pregao já está no ibov_recente.js; nada a fazer."
             echo "pular=true" >> "$GITHUB_OUTPUT"
