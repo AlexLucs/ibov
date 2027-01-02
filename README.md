@@ -34,6 +34,8 @@ O padrão ao abrir é escala **Linear** e correção **Real · IPCA**.
 | `vendor/echarts.min.js` | Apache ECharts 5.4.3 (biblioteca do gráfico, licença Apache 2.0) | — |
 | `.github/workflows/atualizar.yml` | Execução diária no GitHub Actions | — |
 | `.github/dependabot.yml` | Propostas mensais de atualização de actions e dependências | — |
+| `CLAUDE.md` | Instruções que o Claude lê ao trabalhar neste repositório | você, quando o modo de trabalho mudar |
+| `contexto.md` | Memória do projeto: arquivos e versões, contratos, convenções, metodologia e pendências | você ou o Claude, a cada mudança |
 | `ibovespa_diario_1968_2026.csv` | Referência: série diária consolidada (`data;fechamento;fonte`) usada para montar o histórico, até 26/10/2026. A página e o script não leem este arquivo | ninguém (não é atualizado) |
 | `inflacao_mensal.csv` | Referência: inflação mensal 1968–09/2026 (IGP-DI, IPCA e encadeado) usada para montar o histórico. A página e o script não leem este arquivo | ninguém (não é atualizado) |
 
@@ -119,7 +121,7 @@ Tipos: `direta`, `indireta` e `vice` (vice que assumiu; use `obs` para o context
 - **Versão do projeto:** cada commit feito à mão leva o número da versão como mensagem (`0.7`, `0.8`, ...). Os commits do robô levam `dados: AAAA-MM-DD` e não contam como versão.
 - **Versão de cada arquivo:** é a versão do último commit que o alterou, a mesma que o GitHub mostra ao lado do arquivo.
 - **Cabeçalho:** ao alterar um arquivo de código ou de eventos, atualize a linha `Versão` no cabeçalho dele, ou crie a linha se ainda não existir. Os arquivos de dados gerados pelo script não levam versão.
-- **Registro:** a versão de cada arquivo fica registrada no `contexto.md` do projeto.
+- **Registro:** a versão de cada arquivo fica registrada no `contexto.md`.
 
 ## Licenças
 
