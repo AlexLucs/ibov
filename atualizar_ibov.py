@@ -1,4 +1,6 @@
 """
+Versão 1.0
+
 Mantém os dados da página (index.html) atualizados.
 
 Arquivos
@@ -74,7 +76,11 @@ def ler_data(s: str) -> date:
 # ---------------------------------------------------------------- HTTP
 
 def get(url: str, tentativas: int = 4) -> requests.Response:
-    """GET com novas tentativas; lança RuntimeError com o último motivo."""
+    """GET com novas tentativas; lança RuntimeError com o último motivo.
+
+    O 403 não é repetido: é recusa, e esperar não muda a resposta. Em
+    1º e 2/1/2027, antes do primeiro pregão do ano, a B3 respondeu assim para 2027.
+    """
     motivo = ""
     for t in range(tentativas):
         try:
@@ -82,10 +88,13 @@ def get(url: str, tentativas: int = 4) -> requests.Response:
             if r.ok:
                 return r
             motivo = f"HTTP {r.status_code}"
+            if r.status_code == 403:
+                break
         except requests.RequestException as e:
             motivo = e.__class__.__name__
-        print(f"  {motivo}, tentando de novo...")
-        time.sleep(3 * (t + 1))
+        if t + 1 < tentativas:
+            print(f"  {motivo}, tentando de novo...")
+            time.sleep(3 * (t + 1))
     raise RuntimeError(f"{motivo} em {url}")
 
 
