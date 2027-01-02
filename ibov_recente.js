@@ -1,6 +1,6 @@
 window.IBOV_RECENTE = {
-"gerado": "01/01/2027 04:31",
-"fonte": "B3 + Yahoo Finance (2026)",
+"gerado": "01/01/2027 23:49",
+"fonte": "B3",
 "d": [],
 "infl": [
   ["01/2025", 0.16, 0.11],
